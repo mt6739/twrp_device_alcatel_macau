@@ -1,0 +1,25 @@
+diff --git a/bootable/recovery/minuitwrp/libminuitwrp_defaults.go b/bootable/recovery/minuitwrp/libminuitwrp_defaults.go
+--- a/bootable/recovery/minuitwrp/libminuitwrp_defaults.go
++++ b/bootable/recovery/minuitwrp/libminuitwrp_defaults.go
+@@ -11,6 +11,10 @@ import (
+ func globalFlags(ctx android.BaseContext) []string {
+ 	var cflags []string
+ 
++	if getMakeVars(ctx, "TW_NO_HAPTICS") == "true" {
++		cflags = append(cflags, "-DTW_NO_HAPTICS")
++	}
++
+ 	matches, err := filepath.Glob("external/libdrm/Android.*")
+ 	_ = matches
+ 	if err == nil {
+diff --git a/vendor/twrp/config/BoardConfigSoong.mk b/vendor/twrp/config/BoardConfigSoong.mk
+--- a/vendor/twrp/config/BoardConfigSoong.mk
++++ b/vendor/twrp/config/BoardConfigSoong.mk
+@@ -25,6 +25,7 @@ EXPORT_TO_SOONG := \
+     TW_ROTATION \
+     BOARD_HAS_FLIPPED_SCREEN \
+     TW_HAPTICS_TSPDRV \
++    TW_NO_HAPTICS \
+     TW_SUPPORT_INPUT_AIDL_HAPTICS \
+     TW_SUPPORT_INPUT_1_2_HAPTICS \
+     TARGET_PREBUILT_KERNEL \

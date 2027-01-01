@@ -1,0 +1,62 @@
+diff --git a/bootable/recovery/Android.mk b/bootable/recovery/Android.mk
+--- a/bootable/recovery/Android.mk
++++ b/bootable/recovery/Android.mk
+@@ -317,6 +317,9 @@ endif
+ ifeq ($(TW_NO_HAPTICS), true)
+     LOCAL_CFLAGS += -DTW_NO_HAPTICS
+ endif
++ifneq ($(TW_HIDE_PARTITIONS),)
++    LOCAL_CFLAGS += -DTW_HIDE_PARTITIONS='"$(TW_HIDE_PARTITIONS)"'
++endif
+ ifneq ($(TW_ADDITIONAL_APEX_FILES),)
+     LOCAL_CFLAGS += -DTW_ADDITIONAL_APEX_FILES=$(TW_ADDITIONAL_APEX_FILES)
+ endif
+diff --git a/bootable/recovery/partitionmanager.cpp b/bootable/recovery/partitionmanager.cpp
+--- a/bootable/recovery/partitionmanager.cpp
++++ b/bootable/recovery/partitionmanager.cpp
+@@ -47,6 +47,9 @@
+ #include <android-base/logging.h>
+ #include <android-base/properties.h>
+ #include <android-base/strings.h>
++#ifdef TW_HIDE_PARTITIONS
++#include <algorithm>
++#endif
+ #include <fstab/fstab.h>
+ #include <fs_avb/fs_avb.h>
+ #include <fs_mgr.h>
+@@ -2565,11 +2568,24 @@ int TWPartitionManager::Partition_SDCard(void) {
+ 	return true;
+ }
+ 
++#ifdef TW_HIDE_PARTITIONS
++// Device-specific list of mount points to hide from the Mount/Wipe GUI lists
++// while leaving them mountable and backup-able.
++static bool Is_Hidden_In_GUI(const std::string& mount_point) {
++	std::vector<std::string> hidden = android::base::Split(TW_HIDE_PARTITIONS, ";");
++	return std::find(hidden.begin(), hidden.end(), mount_point) != hidden.end();
++}
++#endif
++
+ void TWPartitionManager::Get_Partition_List(string ListType, std::vector<PartitionList> *Partition_List) {
+ 	std::vector<TWPartition*>::iterator iter;
+ 	if (ListType == "mount") {
+ 		for (iter = Partitions.begin(); iter != Partitions.end(); iter++) {
+ 			if ((*iter)->Can_Be_Mounted) {
++#ifdef TW_HIDE_PARTITIONS
++				if (Is_Hidden_In_GUI((*iter)->Mount_Point))
++					continue;
++#endif
+ 				struct PartitionList part;
+ 				part.Display_Name = (*iter)->Display_Name;
+ 				part.Mount_Point = (*iter)->Mount_Point;
+@@ -2661,6 +2677,10 @@ void TWPartitionManager::Get_Partition_List(string ListType, std::vector<Partiti
+ 		Partition_List->push_back(dalvik);
+ 		for (iter = Partitions.begin(); iter != Partitions.end(); iter++) {
+ 			if ((*iter)->Wipe_Available_in_GUI && !(*iter)->Is_SubPartition) {
++#ifdef TW_HIDE_PARTITIONS
++				if (Is_Hidden_In_GUI((*iter)->Mount_Point))
++					continue;
++#endif
+ 				struct PartitionList part;
+ 				part.Display_Name = (*iter)->Display_Name;
+ 				part.Mount_Point = (*iter)->Mount_Point;
