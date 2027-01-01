@@ -1,0 +1,38 @@
+diff --git a/bootable/recovery/Android.mk b/bootable/recovery/Android.mk
+--- a/bootable/recovery/Android.mk
++++ b/bootable/recovery/Android.mk
+@@ -319,6 +319,9 @@
+ endif
+ ifneq ($(TW_HIDE_PARTITIONS),)
+     LOCAL_CFLAGS += -DTW_HIDE_PARTITIONS='"$(TW_HIDE_PARTITIONS)"'
++endif
++ifeq ($(TW_SKIP_ABSENT_AUTO_STORAGE), true)
++    LOCAL_CFLAGS += -DTW_SKIP_ABSENT_AUTO_STORAGE
+ endif
+ ifneq ($(TW_ADDITIONAL_APEX_FILES),)
+     LOCAL_CFLAGS += -DTW_ADDITIONAL_APEX_FILES=$(TW_ADDITIONAL_APEX_FILES)
+diff --git a/bootable/recovery/partitionmanager.cpp b/bootable/recovery/partitionmanager.cpp
+--- a/bootable/recovery/partitionmanager.cpp
++++ b/bootable/recovery/partitionmanager.cpp
+@@ -2586,6 +2586,10 @@
+ 				if (Is_Hidden_In_GUI((*iter)->Mount_Point))
+ 					continue;
+ #endif
++#ifdef TW_SKIP_ABSENT_AUTO_STORAGE
++				if ((*iter)->Wildcard_Block_Device && !(*iter)->Is_Present)
++					continue;
++#endif
+ 				struct PartitionList part;
+ 				part.Display_Name = (*iter)->Display_Name;
+ 				part.Mount_Point = (*iter)->Mount_Point;
+@@ -2679,6 +2683,10 @@
+ 			if ((*iter)->Wipe_Available_in_GUI && !(*iter)->Is_SubPartition) {
+ #ifdef TW_HIDE_PARTITIONS
+ 				if (Is_Hidden_In_GUI((*iter)->Mount_Point))
++					continue;
++#endif
++#ifdef TW_SKIP_ABSENT_AUTO_STORAGE
++				if ((*iter)->Wildcard_Block_Device && !(*iter)->Is_Present)
+ 					continue;
+ #endif
+ 				struct PartitionList part;

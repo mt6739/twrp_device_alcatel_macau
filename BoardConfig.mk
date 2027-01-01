@@ -145,6 +145,9 @@ TW_NO_HAPTICS := true
 # Hide dangerous calibration/NV partitions from the Mount and Wipe GUI lists.
 # They stay mountable and backup-able (see recovery.fstab "backup" flags).
 TW_HIDE_PARTITIONS := /mnt/vendor/protect_f;/mnt/vendor/protect_s;/mnt/vendor/nvdata;/mnt/vendor/nvcfg;/mnt/vendor/persist;/mnt/oempersist
+# Don't list absent /autoN removable-storage placeholders in Mount/Wipe menus.
+# When an SD card / OTG device is actually present, its entry still shows up.
+TW_SKIP_ABSENT_AUTO_STORAGE := true
 TW_SCREEN_BLANK_ON_BOOT := false
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_MAX_BRIGHTNESS := 255
